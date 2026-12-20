@@ -1,4 +1,4 @@
-// Random Blocks Grid v3  (color gradient + Z pattern)
+// Random Blocks Grid v4  (color swatches + color picker + gradient strip)
 
 (function () {
     if (!app.documents.length) { alert("Open a document and draw a rectangle first."); return; }
@@ -13,8 +13,8 @@
     var AL = gb[0], AT = gb[1], AW = gb[2] - gb[0], AH = gb[1] - gb[3];
     var targetLayer = src.layer;
 
-    // Dialog (two columns so it fits on small screens)
-    var dlg = new Window("dialog", "Random Blocks Grid v3");
+    // ---------- Dialog (two columns so it fits on small screens) ----------
+    var dlg = new Window("dialog", "Random Blocks Grid v4");
     dlg.orientation = "column";
     dlg.alignChildren = "fill";
 
@@ -33,6 +33,41 @@
         var et = g.add("edittext", undefined, String(value));
         et.preferredSize.width = w || 70;
         return et;
+    }
+
+    // --- color swatches (click a swatch to open the system color picker) ---
+    var swatches = [], strip = null;
+    function hexNum(h) { var a = parseHex(h, [128, 128, 128]); return (a[0] << 16) | (a[1] << 8) | a[2]; }
+    function numHex(n) {
+        function p(x) { var t = x.toString(16); return t.length < 2 ? "0" + t : t; }
+        return ("#" + p((n >> 16) & 255) + p((n >> 8) & 255) + p(n & 255)).toUpperCase();
+    }
+    function addColorField(parent, label, value) {
+        var g = parent.add("group");
+        g.add("statictext", undefined, label).preferredSize.width = 128;
+        var sw = g.add("iconbutton", undefined, undefined, { style: "toolbutton" });
+        sw.preferredSize = [26, 20];
+        var et = g.add("edittext", undefined, String(value));
+        et.preferredSize.width = 72;
+        sw.onDraw = function () {
+            var gx = this.graphics;
+            var c = parseHex(et.text, [128, 128, 128]);
+            gx.newPath(); gx.rectPath(2, 2, this.size.width - 4, this.size.height - 4);
+            gx.fillPath(gx.newBrush(gx.BrushType.SOLID_COLOR, [c[0] / 255, c[1] / 255, c[2] / 255, 1]));
+            gx.newPath(); gx.rectPath(2, 2, this.size.width - 4, this.size.height - 4);
+            gx.strokePath(gx.newPen(gx.PenType.SOLID_COLOR, [0.2, 0.2, 0.2, 1], 1));
+        };
+        sw.onClick = function () {
+            var n = $.colorPicker(hexNum(et.text));
+            if (n !== -1) { et.text = numHex(n); update(); }
+        };
+        swatches.push(sw);
+        return et;
+    }
+    function refreshColorUI() {
+        var k;
+        for (k = 0; k < swatches.length; k++) swatches[k].notify("onDraw");
+        if (strip) strip.notify("onDraw");
     }
 
     // LEFT: grid / opacity / layout
@@ -67,13 +102,28 @@
     var ddMode = pCol.add("dropdownlist", undefined, ["Single color (A)", "Gradient (A > B)"]);
     ddMode.selection = 1;
     ddMode.preferredSize.width = 240;
-    var fColA = addField(pCol, "Color A (hex)", "#1E3A8A", 80);
-    var fColB = addField(pCol, "Color B (hex)", "#F97316", 80);
+    var fColA = addColorField(pCol, "Color A", "#1E3A8A");
+    var fColB = addColorField(pCol, "Color B", "#F97316");
     var cMid = pCol.add("checkbox", undefined, "Use middle color");
     cMid.value = false;
-    var fColM = addField(pCol, "Middle color (hex)", "#EC4899", 80);
+    var fColM = addColorField(pCol, "Middle color", "#EC4899");
+    strip = pCol.add("iconbutton", undefined, undefined, { style: "toolbutton" });
+    strip.preferredSize = [240, 18];
+    strip.onDraw = function () {
+        var gx = this.graphics, W = this.size.width, H = this.size.height, N = 60, k;
+        var A = parseHex(fColA.text, [30, 58, 138]), B = parseHex(fColB.text, [249, 115, 22]), M = parseHex(fColM.text, [236, 72, 153]);
+        var grad = ddMode.selection.index == 1;
+        for (k = 0; k < N; k++) {
+            var t = k / (N - 1), c;
+            if (!grad) c = A;
+            else if (cMid.value) c = t < 0.5 ? mix(A, M, t * 2) : mix(M, B, (t - 0.5) * 2);
+            else c = mix(A, B, t);
+            gx.newPath(); gx.rectPath(W * k / N, 0, W / N + 1, H);
+            gx.fillPath(gx.newBrush(gx.BrushType.SOLID_COLOR, [c[0] / 255, c[1] / 255, c[2] / 255, 1]));
+        }
+    };
     var fColRand = addField(pCol, "Color randomness (0-100)", 20);
-    var fLineCol = addField(pCol, "Grid line color (hex)", "#000000", 80);
+    var fLineCol = addColorField(pCol, "Grid line color", "#000000");
 
     var pPlus = right.add("panel", undefined, "Plus (+) marks");
     pPlus.alignChildren = "left";
@@ -81,13 +131,13 @@
     cPlus.value = true;
     var fPlusSize = addField(pPlus, "Arm length (px)", 6);
     var fPlusW = addField(pPlus, "Stroke (px)", 1);
-    var fPlusCol = addField(pPlus, "Color (hex)", "#FFFFFF", 80);
+    var fPlusCol = addColorField(pPlus, "Color", "#FFFFFF");
 
     var pBg = right.add("panel", undefined, "Background");
     pBg.alignChildren = "left";
     var cBg = pBg.add("checkbox", undefined, "Show background");
     cBg.value = true;
-    var fBg = addField(pBg, "Color (hex)", "#7A7A7A", 80);
+    var fBg = addColorField(pBg, "Color", "#7A7A7A");
 
     var pSeed = right.add("panel", undefined, "Randomness seed");
     var gSeed = pSeed.add("group");
@@ -100,7 +150,7 @@
     gb2.add("button", undefined, "Generate", { name: "ok" });
     gb2.add("button", undefined, "Cancel", { name: "cancel" });
 
-    // Helpers
+    // ---------- Helpers ----------
     function num(f, def) { var v = parseFloat(f.text); return isNaN(v) ? def : v; }
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -146,7 +196,7 @@
         }
     }
 
-    // Build 
+    // ---------- Build ----------
     var current = null;
     function clearCurrent() {
         if (current) { try { current.remove(); } catch (e) {} current = null; }
@@ -258,10 +308,11 @@
     }
 
     function update() {
+        refreshColorUI();
         if (pv.value) build(); else { clearCurrent(); app.redraw(); }
     }
 
-    // Live preview wiring
+    // ---------- Live preview wiring ----------
     var edits = [fCols, fRows, fLine, fMin, fMax, fEmpty, fRand, fColA, fColB, fColM, fColRand,
                  fLineCol, fPlusSize, fPlusW, fPlusCol, fBg, fSeed], i;
     for (i = 0; i < edits.length; i++) edits[i].onChanging = update;
