@@ -13,7 +13,7 @@
     var AL = gb[0], AT = gb[1], AW = gb[2] - gb[0], AH = gb[1] - gb[3];
     var targetLayer = src.layer;
 
-    // ---------- Dialog (two columns so it fits on small screens) ----------
+    // Dialog (two columns so it fits on small screens)
     var dlg = new Window("dialog", "Random Blocks Grid v4");
     dlg.orientation = "column";
     dlg.alignChildren = "fill";
@@ -35,7 +35,7 @@
         return et;
     }
 
-    // --- color swatches (click a swatch to open the system color picker) ---
+    // color swatches (click a swatch to open the system color picker)
     var swatches = [], strip = null;
     function hexNum(h) { var a = parseHex(h, [128, 128, 128]); return (a[0] << 16) | (a[1] << 8) | a[2]; }
     function numHex(n) {
@@ -150,7 +150,7 @@
     gb2.add("button", undefined, "Generate", { name: "ok" });
     gb2.add("button", undefined, "Cancel", { name: "cancel" });
 
-    // ---------- Helpers ----------
+    // Helpers
     function num(f, def) { var v = parseFloat(f.text); return isNaN(v) ? def : v; }
     function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
@@ -196,7 +196,7 @@
         }
     }
 
-    // ---------- Build ----------
+    // Build
     var current = null;
     function clearCurrent() {
         if (current) { try { current.remove(); } catch (e) {} current = null; }
@@ -312,7 +312,7 @@
         if (pv.value) build(); else { clearCurrent(); app.redraw(); }
     }
 
-    // ---------- Live preview wiring ----------
+    // Live preview wiring
     var edits = [fCols, fRows, fLine, fMin, fMax, fEmpty, fRand, fColA, fColB, fColM, fColRand,
                  fLineCol, fPlusSize, fPlusW, fPlusCol, fBg, fSeed], i;
     for (i = 0; i < edits.length; i++) edits[i].onChanging = update;
