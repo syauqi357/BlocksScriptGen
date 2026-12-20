@@ -1,4 +1,4 @@
-// Random Blocks Grid v5  (number steppers: Up/Down keys + buttons)
+// Random Blocks Grid v6 (fuller blocks: fewer holes, opacity independent of gradient)
 
 (function () {
     if (!app.documents.length) { alert("Open a document and draw a rectangle first."); return; }
@@ -14,7 +14,7 @@
     var targetLayer = src.layer;
 
     // Dialog (two columns so it fits on small screens)
-    var dlg = new Window("dialog", "Random Blocks Grid v5");
+    var dlg = new Window("dialog", "Random Blocks Grid v6");
     dlg.orientation = "column";
     dlg.alignChildren = "fill";
 
@@ -109,9 +109,9 @@
 
     var pOp = left.add("panel", undefined, "Opacity");
     pOp.alignChildren = "left";
-    var fMin = addField(pOp, "Min opacity (%)", 0, 70, { step: 5, min: 0, max: 100 });
-    var fMax = addField(pOp, "Max opacity (%)", 90, 70, { step: 5, min: 0, max: 100 });
-    var fEmpty = addField(pOp, "Empty cells chance (%)", 35, 70, { step: 5, min: 0, max: 100 });
+    var fMin = addField(pOp, "Min opacity (%)", 35, 70, { step: 5, min: 0, max: 100 });
+    var fMax = addField(pOp, "Max opacity (%)", 100, 70, { step: 5, min: 0, max: 100 });
+    var fEmpty = addField(pOp, "Empty cells chance (%)", 5, 70, { step: 5, min: 0, max: 100 });
 
     var pGr = left.add("panel", undefined, "Layout / gradient direction");
     pGr.alignChildren = "left";
@@ -122,7 +122,9 @@
     ]);
     ddDir.selection = 8;
     ddDir.preferredSize.width = 240;
-    var fRand = addField(pGr, "Opacity randomness (0-100)", 40, 70, { step: 5, min: 0, max: 100 });
+    var cOpGrad = pGr.add("checkbox", undefined, "Opacity also follows direction");
+    cOpGrad.value = false;
+    var fRand = addField(pGr, "Randomness when following (0-100)", 40, 70, { step: 5, min: 0, max: 100 });
 
     // RIGHT: color / plus / background / seed
     var pCol = right.add("panel", undefined, "Block color");
@@ -284,6 +286,8 @@
         function blend(pos, rv, amt) {
             return (dirIdx == 0) ? rv : pos * (1 - amt) + rv * amt;
         }
+        var opFollow = cOpGrad.value;
+        function opT(pos, rv) { return opFollow ? blend(pos, rv, randAmt) : rv; }
 
         var blocks = root.groupItems.add();
         blocks.name = "Blocks";
@@ -304,7 +308,7 @@
                     rect.filled = false;      // keep only the thin grid line
                     rect.opacity = 40;
                 } else {
-                    rect.opacity = opMin + clamp(blend(pos, rOp, randAmt), 0, 1) * (opMax - opMin);
+                    rect.opacity = opMin + clamp(opT(pos, rOp), 0, 1) * (opMax - opMin);
                 }
                 rect.name = "Block " + (r + 1) + "-" + (c + 1);
             }
@@ -328,7 +332,7 @@
                         arr[i].strokeWidth = plusW;
                         arr[i].strokeColor = plusColor;
                     }
-                    g.opacity = Math.max(5, opMin + clamp(blend(ppos, rp, randAmt), 0, 1) * (opMax - opMin));
+                    g.opacity = Math.max(5, opMin + clamp(opT(ppos, rp), 0, 1) * (opMax - opMin));
                     g.name = "Plus " + r + "-" + c;
                 }
             }
@@ -345,7 +349,7 @@
     var edits = [fCols, fRows, fLine, fMin, fMax, fEmpty, fRand, fColA, fColB, fColM, fColRand,
                  fLineCol, fPlusSize, fPlusW, fPlusCol, fBg, fSeed], i;
     for (i = 0; i < edits.length; i++) edits[i].onChanging = update;
-    var checks = [pv, cSquare, cMid, cPlus, cBg];
+    var checks = [pv, cSquare, cMid, cPlus, cBg, cOpGrad];
     for (i = 0; i < checks.length; i++) checks[i].onClick = update;
     ddDir.onChange = update;
     ddMode.onChange = update;
