@@ -1,4 +1,4 @@
-// Random Blocks Grid v6 (fuller blocks: fewer holes, opacity independent of gradient)
+// Random Blocks Grid v7  (no +/- buttons, arrow keys only)
 
 (function () {
     if (!app.documents.length) { alert("Open a document and draw a rectangle first."); return; }
@@ -14,7 +14,7 @@
     var targetLayer = src.layer;
 
     // Dialog (two columns so it fits on small screens)
-    var dlg = new Window("dialog", "Random Blocks Grid v6");
+    var dlg = new Window("dialog", "Random Blocks Grid v7");
     dlg.orientation = "column";
     dlg.alignChildren = "fill";
 
@@ -51,15 +51,7 @@
         g.add("statictext", undefined, label).preferredSize.width = 150;
         var et = g.add("edittext", undefined, String(value));
         et.preferredSize.width = w || 70;
-        if (opts) {
-            var bump = attachStepper(et, opts);
-            var bm = g.add("button", undefined, "-");
-            var bp = g.add("button", undefined, "+");
-            bm.preferredSize = [24, 22];
-            bp.preferredSize = [24, 22];
-            bm.onClick = function () { bump(-1, 1); };
-            bp.onClick = function () { bump(1, 1); };
-        }
+        if (opts) attachStepper(et, opts);   // Up/Down arrow keys only, no buttons
         return et;
     }
 
