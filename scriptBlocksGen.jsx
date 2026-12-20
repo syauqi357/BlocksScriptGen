@@ -1,4 +1,4 @@
-// Random Blocks Grid v4  (color swatches + color picker + gradient strip)
+// Random Blocks Grid v5  (number steppers: Up/Down keys + buttons)
 
 (function () {
     if (!app.documents.length) { alert("Open a document and draw a rectangle first."); return; }
@@ -14,7 +14,7 @@
     var targetLayer = src.layer;
 
     // Dialog (two columns so it fits on small screens)
-    var dlg = new Window("dialog", "Random Blocks Grid v4");
+    var dlg = new Window("dialog", "Random Blocks Grid v5");
     dlg.orientation = "column";
     dlg.alignChildren = "fill";
 
@@ -27,11 +27,39 @@
     var left = main.add("group"); left.orientation = "column"; left.alignChildren = "fill";
     var right = main.add("group"); right.orientation = "column"; right.alignChildren = "fill";
 
-    function addField(parent, label, value, w) {
+    // Number stepper: Up/Down arrow keys (Shift = x10) and small -/+ buttons
+    function attachStepper(et, o) {
+        function bump(dir, mult) {
+            var v = parseFloat(et.text);
+            if (isNaN(v)) v = o.min;
+            v = Math.round((v + dir * o.step * mult) * 100) / 100;
+            v = Math.max(o.min, Math.min(o.max, v));
+            et.text = String(v);
+            update();
+        }
+        et.addEventListener("keydown", function (e) {
+            if (e.keyName == "Up" || e.keyName == "Down") {
+                bump(e.keyName == "Up" ? 1 : -1, e.shiftKey ? 10 : 1);
+                e.preventDefault();
+            }
+        });
+        return bump;
+    }
+
+    function addField(parent, label, value, w, opts) {
         var g = parent.add("group");
         g.add("statictext", undefined, label).preferredSize.width = 150;
         var et = g.add("edittext", undefined, String(value));
         et.preferredSize.width = w || 70;
+        if (opts) {
+            var bump = attachStepper(et, opts);
+            var bm = g.add("button", undefined, "-");
+            var bp = g.add("button", undefined, "+");
+            bm.preferredSize = [24, 22];
+            bp.preferredSize = [24, 22];
+            bm.onClick = function () { bump(-1, 1); };
+            bp.onClick = function () { bump(1, 1); };
+        }
         return et;
     }
 
@@ -73,17 +101,17 @@
     // LEFT: grid / opacity / layout
     var pGrid = left.add("panel", undefined, "Grid");
     pGrid.alignChildren = "left";
-    var fCols = addField(pGrid, "Columns", 12);
+    var fCols = addField(pGrid, "Columns", 12, 70, { step: 1, min: 1, max: 500 });
     var cSquare = pGrid.add("checkbox", undefined, "Square cells (rows auto)");
     cSquare.value = true;
-    var fRows = addField(pGrid, "Rows (if not square)", 8);
-    var fLine = addField(pGrid, "Grid line width (px)", 0.5);
+    var fRows = addField(pGrid, "Rows (if not square)", 8, 70, { step: 1, min: 1, max: 500 });
+    var fLine = addField(pGrid, "Grid line width (px)", 0.5, 70, { step: 0.1, min: 0, max: 20 });
 
     var pOp = left.add("panel", undefined, "Opacity");
     pOp.alignChildren = "left";
-    var fMin = addField(pOp, "Min opacity (%)", 0);
-    var fMax = addField(pOp, "Max opacity (%)", 90);
-    var fEmpty = addField(pOp, "Empty cells chance (%)", 35);
+    var fMin = addField(pOp, "Min opacity (%)", 0, 70, { step: 5, min: 0, max: 100 });
+    var fMax = addField(pOp, "Max opacity (%)", 90, 70, { step: 5, min: 0, max: 100 });
+    var fEmpty = addField(pOp, "Empty cells chance (%)", 35, 70, { step: 5, min: 0, max: 100 });
 
     var pGr = left.add("panel", undefined, "Layout / gradient direction");
     pGr.alignChildren = "left";
@@ -94,7 +122,7 @@
     ]);
     ddDir.selection = 8;
     ddDir.preferredSize.width = 240;
-    var fRand = addField(pGr, "Opacity randomness (0-100)", 40);
+    var fRand = addField(pGr, "Opacity randomness (0-100)", 40, 70, { step: 5, min: 0, max: 100 });
 
     // RIGHT: color / plus / background / seed
     var pCol = right.add("panel", undefined, "Block color");
@@ -122,15 +150,15 @@
             gx.fillPath(gx.newBrush(gx.BrushType.SOLID_COLOR, [c[0] / 255, c[1] / 255, c[2] / 255, 1]));
         }
     };
-    var fColRand = addField(pCol, "Color randomness (0-100)", 20);
+    var fColRand = addField(pCol, "Color randomness (0-100)", 20, 70, { step: 5, min: 0, max: 100 });
     var fLineCol = addColorField(pCol, "Grid line color", "#000000");
 
     var pPlus = right.add("panel", undefined, "Plus (+) marks");
     pPlus.alignChildren = "left";
     var cPlus = pPlus.add("checkbox", undefined, "Add + on every corner");
     cPlus.value = true;
-    var fPlusSize = addField(pPlus, "Arm length (px)", 6);
-    var fPlusW = addField(pPlus, "Stroke (px)", 1);
+    var fPlusSize = addField(pPlus, "Arm length (px)", 6, 70, { step: 1, min: 1, max: 100 });
+    var fPlusW = addField(pPlus, "Stroke (px)", 1, 70, { step: 0.5, min: 0.1, max: 20 });
     var fPlusCol = addColorField(pPlus, "Color", "#FFFFFF");
 
     var pBg = right.add("panel", undefined, "Background");
@@ -144,6 +172,7 @@
     var fSeed = gSeed.add("edittext", undefined, String(Math.floor(Math.random() * 99999)));
     fSeed.preferredSize.width = 80;
     var bRoll = gSeed.add("button", undefined, "Re-roll");
+    attachStepper(fSeed, { step: 1, min: 0, max: 99999 });
 
     var gb2 = dlg.add("group");
     gb2.alignment = "right";
