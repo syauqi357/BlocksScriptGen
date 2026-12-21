@@ -1,14 +1,5 @@
-<!--
-  PLACEHOLDER GUIDE
-  Replace every value in ALL_CAPS_WITH_UNDERSCORES, for example:
-    BANNER_IMAGE_URL     -> link to your banner image
-    BUY_LINK_URL         -> link to your store / donate page
-    YOUR_NAME            -> your name or handle
-  Search this file for "PLACEHOLDER" to find image spots quickly.
--->
-
 <p align="center">
-  <img src="BANNER_IMAGE_URL" alt="Random Blocks Grid banner" width="100%">
+  <img src="/image_assets/blockscripticon.svg" alt="Random Blocks Grid banner" width="25%">
   <!-- PLACEHOLDER: banner image (recommended ~1600x600) -->
 </p>
 
@@ -28,8 +19,6 @@
 <p align="center">
   <img src="BADGE_VERSION_IMAGE_URL" alt="version">
   <img src="BADGE_ILLUSTRATOR_IMAGE_URL" alt="Adobe Illustrator">
-  <img src="BADGE_LICENSE_IMAGE_URL" alt="license">
-  <!-- PLACEHOLDER: small badges (version / Illustrator / license) -->
 </p>
 
 ---
@@ -37,13 +26,13 @@
 ## Preview
 
 <p align="center">
-  <img src="PREVIEW_IMAGE_1_URL" alt="Preview 1" width="48%">
-  <img src="PREVIEW_IMAGE_2_URL" alt="Preview 2" width="48%">
+  <img src="/image_assets/blocks [Recovered]-01.png" alt="Preview 1" width="48%">
+  <img src="/image_assets/blocks [Recovered]-02.png" alt="Preview 2" width="48%">
   <!-- PLACEHOLDER: two example results side by side -->
 </p>
 
 <p align="center">
-  <img src="DIALOG_SCREENSHOT_URL" alt="Settings dialog" width="60%">
+  <img src="/image_assets/dialog_screenshot.png" alt="Settings dialog" width="60%">
   <!-- PLACEHOLDER: screenshot of the settings dialog -->
 </p>
 
@@ -73,20 +62,18 @@
 This script is **pay what you want**. Pick the amount that feels right for you. Every contribution helps me keep making tools like this while I look for work.
 
 <p align="center">
-  <a href="BUY_LINK_URL_1"><img src="SUPPORT_BUTTON_1_IMAGE_URL" alt="Support on PLATFORM_1" height="44"></a>
+  <a href="https://trakteer.id/syauqi357/reward/block-scripts-generator-3Hhwn"><img src="https://trakteer-bedesk.s3.ap-southeast-1.amazonaws.com/storage/branding_media/2shvNjohHGaAGFzPTa6Lg4d0MoT6FLdC8lijoP2J.png" alt="Support on PLATFORM_1" height="44"></a>
   &nbsp;
-  <a href="BUY_LINK_URL_2"><img src="SUPPORT_BUTTON_2_IMAGE_URL" alt="Support on PLATFORM_2" height="44"></a>
-  &nbsp;
-  <a href="BUY_LINK_URL_3"><img src="SUPPORT_BUTTON_3_IMAGE_URL" alt="Support on PLATFORM_3" height="44"></a>
+  <!-- <a href="BUY_LINK_URL_3"><img src="SUPPORT_BUTTON_3_IMAGE_URL" alt="Support on PLATFORM_3" height="44"></a> -->
   <!-- PLACEHOLDER: up to three support/buy buttons (for example Trakteer, Saweria, Gumroad) -->
 </p>
 
-<p align="center">
+<!-- <p align="center">
   <img src="QRIS_IMAGE_URL" alt="QRIS" width="220">
   <!-- PLACEHOLDER: QRIS or payment QR code image (optional) -->
-</p>
+<!-- </p> -->
 
-Suggested price: **PRICE_SUGGESTION** (you can pay more or less).
+Suggested price: **50.000** (you can pay more or less).
 
 ---
 
@@ -101,16 +88,27 @@ Suggested price: **PRICE_SUGGESTION** (you can pay more or less).
 ## How to use
 
 1. **Draw a rectangle** (`M`) the size you want the grid to be.
+![M for rectangle tool](/image_assets/Screenshot%202026-12-20%20202901.png)
+
 2. **Keep it selected**, then go to `File > Scripts > Other Script...` and choose the `.jsx` file.
+![select the script](/image_assets/Screenshot%202026-12-20%20201105.png)
+   >  or use installations path, default is :
+```
+C:\Program Files\Adobe\Adobe Illustrator 2021\Presets\en_US\Scripts
+```
+![pathway to the scripts default](/image_assets/Screenshot%202026-12-20%20200811.png)
+
 3. **Tweak the settings.** The artboard updates live.
+![tweak the blocks](/image_assets/Screenshot%202026-12-20%20201453.png)
+
 4. Press **Generate** to keep the result, or **Cancel** to remove the preview.
+![](/)
 
 Your original rectangle is never modified. The grid is placed on top of it, so hide or delete the rectangle afterward if you don't want it showing.
 
-<p align="center">
+<!-- <p align="center">
   <img src="HOWTO_IMAGE_URL" alt="How to use" width="80%">
-  <!-- PLACEHOLDER: step-by-step image (4 small screenshots) -->
-</p>
+</p> -->
 
 ---
 
@@ -201,12 +199,6 @@ Make sure the rectangle is selected (not grouped or a live shape that is locked)
 **The preview is slow.**
 Reduce the number of columns, or turn off Live preview and press Generate when you're ready.
 
-**Can I use the result in commercial work?**
-LICENSE_ANSWER_PLACEHOLDER
-
-**Can I resell or redistribute the script?**
-REDISTRIBUTION_ANSWER_PLACEHOLDER
-
 ---
 
 ## Changelog
@@ -226,8 +218,8 @@ LICENSE_NAME_PLACEHOLDER. See `LICENSE` for details.
 ## Contact and credits
 
 <p align="center">
-  <a href="INSTAGRAM_URL"><img src="INSTAGRAM_ICON_IMAGE_URL" alt="Instagram" height="32"></a>
-  <a href="https://github.com/syauqi357"><img src="GITHUB_ICON_IMAGE_URL" alt="GitHub" height="32"></a>
+  <a href="https://www.instagram.com/syauqihusin_/"><img src="/image_assets/instagram-01.png" alt="Instagram" height="70"></a>
+  <a href="https://github.com/syauqi357"><img src="/image_assets/github-01.png" alt="GitHub" height="70"></a>
   <!-- PLACEHOLDER: social icons -->
 </p>
 
