@@ -121,7 +121,7 @@ Your original rectangle is never modified. The grid is placed on top of it, so h
 ### Grid
 | Setting | What it does | Default |
 |---|---|---|
-| Columns | Number of columns. Width of a cell = rectangle width / columns | 12 |
+| Columns | Number of columns. Width of a cell = rectangle width / columns | 12 (dont do over 70 it will lag) |
 | Square cells | Calculates the rows so cells stay (almost) square | On |
 | Rows | Used only when "Square cells" is off | 8 |
 | Grid line width | Thickness of the lines around the blocks (px) | 0.5 |
